@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>SINHA TELECOM CSC - Smart Multi-User Portal</title>
+    <style>
+        :root { --primary: #2980b9; --secondary: #2c3e50; --success: #27ae60; --warning: #f39c12; --danger: #e74c3c; --light: #f4f7f6; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); margin: 0; }
+        
+        nav { background: var(--secondary); padding: 15px; display: flex; justify-content: space-around; color: white; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        nav b { font-size: 22px; cursor: pointer; color: #3498db; }
+        .nav-link { cursor: pointer; padding: 5px 15px; border-radius: 4px; font-weight: bold; transition: 0.3s; }
+        .nav-link:hover { background: rgba(255,255,255,0.2); }
+
+        .container { max-width: 1200px; margin: 30px auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .section { display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        /* Stats Cards */
+        .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { padding: 20px; border-radius: 10px; color: white; text-align: center; }
+        .card-1 { background: var(--primary); }
+        .card-2 { background: var(--success); }
+        .card-3 { background: var(--warning); }
+        .stat-card h3 { margin: 5px 0 0 0; font-size: 28px; }
+
+        /* Form */
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .full { grid-column: span 1; }
+        @media (min-width: 600px) { .full { grid-column: span 2; } }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .submit-btn { background: var(--success); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 18px; cursor: pointer; width: 100%; margin-top: 15px; }
+        
+        /* Table */
+        .table-res { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; min-width: 800px; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f8f9fa; color: var(--secondary); }
+        .badge { padding: 6px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; border: none; cursor: pointer; }
+        .pending { background: #ffeaa7; color: #d35400; }
+        .process { background: #cfe2ff; color: #084298; }
+        .success { background: #d1e7dd; color: #0f5132; }
+        
+        .login-box { max-width: 300px; margin: 100px auto; text-align: center; padding: 30px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <b onclick="showSection('customer-side')">SINHA TELECOM</b>
+    <div class="nav-link" onclick="showSection('customer-side')">🏠 Client Form</div>
+    <div class="nav-link" onclick="checkLogin('manager')">👩‍💼 Manager Desk</div>
+    <div class="nav-link" onclick="checkLogin('admin')">👑 Admin Panel</div>
+</nav>
+
+<div class="container">
+    
+    <div id="customer-side" class="section active">
+        <h2 style="text-align:center; color: var(--primary);">Online Service Request</h2>
+        <div class="grid-form">
+            <div><label>Name</label><input type="text" id="c_name" placeholder="Name"></div>
+            <div><label>Mobile</label><input type="number" id="c_mobile" placeholder="Mobile"></div>
+            <div class="full"><label>Address</label><input type="text" id="c_addr" placeholder="Address"></div>
+            <div><label>Panchayat</label>
+                <select id="c_panchayat">
+                    <option>Altibari</option><option>Bairbari</option><option>Bhamarha</option><option>Bhatabari</option>
+                    <option>Chandawar</option><option>Desia Toli</option><option>Dharambari</option><option>Ghangara</option>
+                    <option>Guwabari</option><option>Jhala</option><option>Lohagara</option><option>Maheshbathna</option>
+                    <option>Nizampur</option><option>Nonakupa</option><option>Palasmani</option><option>Patherghatti</option>
+                    <option>Sakra</option><option>Sammeshwar</option><option>Singimari</option><option>Talgachhi</option>
+                    <option>Vichkuri</option>
+                </select>
+            </div>
+            <div><label>Ward (1-20)</label><input type="number" id="c_ward" min="1" max="20"></div>
+            <div class="full"><label>Work</label><textarea id="c_work" rows="2" placeholder="What service do you need?"></textarea></div>
+        </div>
+        <button class="submit-btn" onclick="customerSubmit()">Submit to Sinha Telecom</button>
+    </div>
+
+    <div id="manager-side" class="section">
+        <h2>👩‍💼 Manager Desk - Rinku Devi</h2>
+        <p>Yahan se aap status update kar sakte hain aur naye kaam dekh sakte hain.</p>
+        <div class="table-res">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Work</th>
+                        <th>Status Update</th>
+                    </tr>
+                </thead>
+                <tbody id="managerTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="admin-side" class="section">
+        <div class="stats-container">
+            <div class="stat-card card-1"><h5>Total Leads</h5><h3 id="stat-leads">0</h3></div>
+            <div class="stat-card card-2"><h5>Total Earnings</h5><h3 id="stat-money">₹ 0</h3></div>
+            <div class="stat-card card-3"><h5>Success Jobs</h5><h3 id="stat-done">0</h3></div>
+        </div>
+        <h2>👑 Owner Dashboard - Rinkraj</h2>
+        <div class="table-res">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer Info</th>
+                        <th>Price (₹)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'admin-side') loadData('admin');
+        if(id === 'manager-side') loadData('manager');
+    }
+
+    // Simple Password Protection
+    function checkLogin(type) {
+        let pass = prompt("Kripya Password bharein:");
+        if(type === 'admin' && pass === 'sinha123') {
+            showSection('admin-side');
+        } else if(type === 'manager' && pass === 'rinku123') {
+            showSection('manager-side');
+        } else {
+            alert("Galat Password!");
+        }
+    }
+
+    function customerSubmit() {
+        let name = document.getElementById('c_name').value;
+        let mobile = document.getElementById('c_mobile').value;
+        if(!name || !mobile) { alert("Details bharein!"); return; }
+
+        let entries = JSON.parse(localStorage.getItem("sinha_leads")) || [];
+        entries.push({
+            id: Date.now(),
+            date: new Date().toLocaleDateString(),
+            name: name, mobile: mobile,
+            addr: document.getElementById('c_addr').value,
+            panchayat: document.getElementById('c_panchayat').value,
+            ward: document.getElementById('c_ward').value,
+            work: document.getElementById('c_work').value,
+            price: 0, status: "PENDING"
+        });
+        localStorage.setItem("sinha_leads", JSON.stringify(entries));
+        alert("Request Submitted Successfully!");
+        location.reload();
+    }
+
+    function loadData(view) {
+        let entries = JSON.parse(localStorage.getItem("sinha_leads")) || [];
+        let adminBody = document.getElementById('adminTableBody');
+        let managerBody = document.getElementById('managerTableBody');
+        adminBody.innerHTML = "";
+        managerBody.innerHTML = "";
+        
+        let totalCash = 0;
+        let completed = 0;
+
+        entries.reverse().forEach(item => {
+            totalCash += parseInt(item.price || 0);
+            if(item.status === "SUCCESS") completed++;
+
+            // Manager View (Price and Delete hidden)
+            managerBody.innerHTML += `<tr>
+                <td>${item.date}</td>
+                <td><b>${item.name}</b><br>${item.mobile}</td>
+                <td>${item.work}</td>
+                <td>
+                    <select onchange="updateStatus(${item.id}, this.value)" class="badge ${item.status.toLowerCase()}">
+                        <option value="PENDING" ${item.status=='PENDING'?'selected':''}>PENDING</option>
+                        <option value="PROCESS" ${item.status=='PROCESS'?'selected':''}>PROCESS</option>
+                        <option value="SUCCESS" ${item.status=='SUCCESS'?'selected':''}>SUCCESS</option>
+                    </select>
+                </td>
+            </tr>`;
+
+            // Admin View (Full Control)
+            adminBody.innerHTML += `<tr>
+                <td>${item.date}</td>
+                <td><b>${item.name}</b><br>${item.panchayat}</td>
+                <td>₹ <input type="number" value="${item.price}" onchange="updatePrice(${item.id}, this.value)" style="width:70px;"></td>
+                <td><span class="badge ${item.status.toLowerCase()}">${item.status}</span></td>
+                <td><button onclick="deleteLead(${item.id})" style="color:red; cursor:pointer; background:none; border:none;">Delete</button></td>
+            </tr>`;
+        });
+
+        document.getElementById('stat-leads').innerText = entries.length;
+        document.getElementById('stat-money').innerText = "₹ " + totalCash;
+        document.getElementById('stat-done').innerText = completed;
+    }
+
+    function updatePrice(id, val) {
+        let entries = JSON.parse(localStorage.getItem("sinha_leads"));
+        entries.forEach(i => { if(i.id == id) i.price = val; });
+        localStorage.setItem("sinha_leads", JSON.stringify(entries));
+        loadData('admin');
+    }
+
+    function updateStatus(id, val) {
+        let entries = JSON.parse(localStorage.getItem("sinha_leads"));
+        entries.forEach(i => { if(i.id == id) i.status = val; });
+        localStorage.setItem("sinha_leads", JSON.stringify(entries));
+        loadData('manager');
+    }
+
+    function deleteLead(id) {
+        if(confirm("Permanently delete?")) {
+            let entries = JSON.parse(localStorage.getItem("sinha_leads"));
+            entries = entries.filter(i => i.id != id);
+            localStorage.setItem("sinha_leads", JSON.stringify(entries));
+            loadData('admin');
+        }
+    }
+</script>
+</body>
+</html>
